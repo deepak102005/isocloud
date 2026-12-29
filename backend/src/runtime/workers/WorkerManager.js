@@ -30,11 +30,13 @@ export class WorkerManager {
   _spawnWorker() {
     const startNs = process.hrtime.bigint();
     const child = fork(WORKER_SCRIPT, [], {
+      execArgv: [],
       env: buildRestrictedWorkerEnv(),
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       serialization: 'json',
     });
 
+    let stderrBuffer = '';
     const record = {
       child,
       pid: child.pid,
@@ -51,7 +53,11 @@ export class WorkerManager {
     });
 
     child.stderr?.on('data', (chunk) => {
-      logger.warn({ workerPid: record.pid, err: chunk.toString().trim() }, 'Worker stderr');
+      const text = chunk.toString();
+      if (stderrBuffer.length < 2048) {
+        stderrBuffer += text;
+      }
+      logger.warn({ workerPid: record.pid, err: text.trim() }, 'Worker stderr');
     });
 
     const readyPromise = new Promise((resolve, reject) => {
@@ -67,7 +73,8 @@ export class WorkerManager {
       child.once('error', reject);
       child.once('exit', (code) => {
         if (!record.ready) {
-          reject(new Error(`Worker exited before ready (code ${code})`));
+          const details = stderrBuffer.trim();
+          reject(new Error(`Worker exited before ready (code ${code})${details ? `: ${details}` : ''}`));
         }
       });
     });
