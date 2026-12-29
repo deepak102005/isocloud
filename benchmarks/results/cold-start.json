@@ -1,0 +1,21 @@
+{
+  "benchmark": "cold-start",
+  "timestamp": "2026-12-29T09:48:30.179Z",
+  "environment": {
+    "nodeVersion": "v26.5.0",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpus": 12
+  },
+  "samples": 25,
+  "isolateInitMs": {
+    "p50": 0.815,
+    "p95": 1.167,
+    "p99": 1.306
+  },
+  "totalDurationMs": {
+    "p50": 1.844,
+    "p95": 2.531,
+    "p99": 35.134
+  }
+}

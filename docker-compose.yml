@@ -1,0 +1,69 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: isocloud-mongodb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - isocloud_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - isocloud-internal
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: isocloud-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/isocloud
+      JWT_SECRET: ${JWT_SECRET}
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY}
+      FRONTEND_URL: http://localhost:5173
+      ISOLATE_MEMORY_LIMIT_MB: 64
+      ISOLATE_TIMEOUT_MS: 500
+      REQUEST_DEADLINE_MS: 2000
+      PUBLIC_EXECUTION_ENABLED: "false"
+      FETCH_BRIDGE_ENABLED: "false"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1024m
+    cpus: "1.0"
+    networks:
+      - isocloud-internal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: isocloud-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - isocloud-internal
+
+volumes:
+  isocloud_mongo_data:
+
+networks:
+  isocloud-internal:
+    driver: bridge

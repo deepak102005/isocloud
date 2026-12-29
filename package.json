@@ -1,0 +1,33 @@
+{
+  "name": "isocloud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IsoCloud - Multi-Tenant Serverless Edge FaaS Runtime powered by V8 Isolates",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "setup:env": "node scripts/setup-env.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm run start --prefix backend",
+    "seed": "npm run seed --prefix backend",
+    "test": "npm test --prefix backend && npm test --prefix frontend",
+    "test:backend": "npm test --prefix backend",
+    "test:frontend": "npm test --prefix frontend",
+    "lint": "npm run lint --prefix backend && npm run lint --prefix frontend",
+    "bench:cold": "node benchmarks/cold-start.bench.js",
+    "bench:warm": "node benchmarks/warm-start.bench.js",
+    "bench:memory": "node benchmarks/memory-usage.bench.js",
+    "bench:concurrent": "node benchmarks/concurrent-execution.bench.js"
+  },
+  "keywords": [
+    "serverless",
+    "faas",
+    "v8-isolates",
+    "isolated-vm",
+    "edge-computing",
+    "multi-tenant"
+  ],
+  "license": "MIT"
+}

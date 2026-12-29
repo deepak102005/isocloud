@@ -1,0 +1,53 @@
+name: IsoCloud CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Run backend tests (unit, integration, security)
+        run: npm test --prefix backend
+
+      - name: Run frontend tests
+        run: npm test --prefix frontend
+
+      - name: Build frontend production bundle
+        run: npm run build
+
+  docker-verify:
+    runs-on: ubuntu-latest
+    needs: test-and-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose configuration
+        env:
+          JWT_SECRET: ci-validation-placeholder-jwt-secret-value-32chars
+          SECRET_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        run: docker compose config -q
+
+      - name: Build backend Docker image
+        run: docker build -t isocloud-backend:ci ./backend
+
+      - name: Build frontend Docker image
+        run: docker build -t isocloud-frontend:ci ./frontend
