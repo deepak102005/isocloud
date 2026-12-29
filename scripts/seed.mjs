@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { connectDatabase, disconnectDatabase } from '../backend/src/config/database.js';
 import { registerUser } from '../backend/src/services/auth.service.js';
 import { createFunction } from '../backend/src/services/function.service.js';
